@@ -1,4 +1,31 @@
 workflows:
+  android-emulator-test:
+    name: Android emulator test
+    max_build_duration: 45
+    environment: {java: 21, node: 22}
+    scripts: [{name: Build and run in emulator, script: "bash android-patch/emu.sh"}]
+    artifacts: [out/*.png, out/*.txt]
+  android-make-key:
+    name: Android make upload key (one time)
+    max_build_duration: 10
+    environment: {java: 21, groups: [android_key]}
+    scripts: [{name: Make upload key, script: "bash android-patch/makekey.sh"}]
+    artifacts: [out/munfordville-upload.jks]
+  android-release:
+    name: Munfordville Sports Android
+    max_build_duration: 45
+    environment:
+      java: 21
+      node: 22
+      android_signing: [mvs_upload]
+    scripts:
+      - name: Prepare Android project
+        script: bash android-patch/prepare.sh
+      - name: Build signed app bundle
+        script: cd android && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - out/play-icon-512.png
   ios-debug-sim: {name: Simulator debug, max_build_duration: 30, environment: {xcode: "27.2"}, scripts: [{name: Run in simulator, script: "bash debug/sim.sh"}], artifacts: [out/launch1.png, out/launch2.png, out/stdout1.txt, out/stdout2.txt]}
   ios-distribution:
     name: Munfordville Sports iOS
